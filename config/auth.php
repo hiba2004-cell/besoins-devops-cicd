@@ -39,7 +39,8 @@ class Auth {
         $hashedPassword = $user['password'];
         
         // if (password_verify($password, $hashedPassword)) {
-        if ($password == $hashedPassword) {
+        if (password_verify($password, $hashedPassword)) {
+            session_regenerate_id(true);
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['user_nom'] = $user['nom'];
             $_SESSION['user_email'] = $user['email'];

@@ -1,0 +1,6 @@
+prometheus:
+  prometheusSpec:
+    retention: 5d
+    resources: { requests: { memory: 512Mi } }
+grafana:
+  defaultDashboardsTimezone: Africa/Casablanca

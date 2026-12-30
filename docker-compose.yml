@@ -1,0 +1,28 @@
+services:
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_DATABASE: expression_besoin
+      MARIADB_USER: app
+      MARIADB_PASSWORD: ${DB_PASS:?}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASS:?}
+    volumes:
+      - dbdata:/var/lib/mysql
+      - ./sql/expression_besoin.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      retries: 10
+  app:
+    build: .
+    ports: ["8080:80"]
+    environment:
+      DB_HOST: db
+      DB_NAME: expression_besoin
+      DB_USER: app
+      DB_PASS: ${DB_PASS}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+    volumes: ["uploads:/var/www/html/besoins/uploads"]
+    depends_on:
+      db: { condition: service_healthy }
+volumes: { dbdata: {}, uploads: {} }

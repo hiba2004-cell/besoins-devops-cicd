@@ -17,12 +17,12 @@ $sql = "SELECT
             c.sender_id,
             COUNT(CASE WHEN c.is_read = 0 AND c.receiver_id = :uid_recv THEN 1 END) as unread_count
         FROM users u
-        INNER JOIN Conversations c ON (c.sender_id = u.id OR c.receiver_id = u.id)
+        INNER JOIN conversations c ON (c.sender_id = u.id OR c.receiver_id = u.id)
         WHERE (c.sender_id = :uid1 OR c.receiver_id = :uid2)
         AND u.id != :uid3
         AND c.id IN (
             SELECT MAX(id) 
-            FROM Conversations 
+            FROM conversations 
             WHERE sender_id = :uid4 OR receiver_id = :uid5
             GROUP BY CASE 
                 WHEN sender_id = :uid6 THEN receiver_id 

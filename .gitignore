@@ -1,0 +1,8 @@
+.env
+reports/
+uploads/pieces_jointes/*
+!uploads/pieces_jointes/.gitkeep
+*.tfstate*
+.terraform/
+terraform.tfvars
+*.exe

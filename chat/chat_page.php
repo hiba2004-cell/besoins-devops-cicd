@@ -15,7 +15,7 @@ if (!$chat_user_id) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['message'])) {
     $message = trim($_POST['message']);
     if (!empty($message)) {
-        $sql = "INSERT INTO Conversations (sender_id, receiver_id, message) VALUES (:sender, :receiver, :message)";
+        $sql = "INSERT INTO conversations (sender_id, receiver_id, message) VALUES (:sender, :receiver, :message)";
         $stmt = $pdo->prepare($sql);
         $stmt->execute([
             'sender' => $current_user_id,
@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['message'])) {
 }
 
 // Mark messages as read
-$sql = "UPDATE Conversations SET is_read = 1 WHERE sender_id = :sender AND receiver_id = :receiver AND is_read = 0";
+$sql = "UPDATE conversations SET is_read = 1 WHERE sender_id = :sender AND receiver_id = :receiver AND is_read = 0";
 $stmt = $pdo->prepare($sql);
 $stmt->execute(['sender' => $chat_user_id, 'receiver' => $current_user_id]);
 
@@ -45,7 +45,7 @@ if (!$chat_user) {
 
 // Get all messages between users
 $sql = "SELECT c.*, u.nom
-        FROM Conversations c
+        FROM conversations c
         JOIN users u ON c.sender_id = u.id 
         WHERE (c.sender_id = :user1 AND c.receiver_id = :user2)
         OR (c.sender_id = :user3 AND c.receiver_id = :user4)
@@ -436,7 +436,7 @@ $messages = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     const messageInput = document.getElementById('messageInput');
 
-    messageInput.value = "<?php echo $_GET['message'] ?? ''; ?>"
+    messageInput.value = <?php echo json_encode((string) ($_GET['message'] ?? ''), JSON_HEX_TAG | JSON_HEX_AMP); ?>;
     // Focus input on load
     messageInput.focus();
 

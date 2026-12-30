@@ -3,6 +3,13 @@ require '../includes/functions.php';
 session_start();
 header('Content-Type: application/json');
 
+// Le webhook modifie des demandes : secret partagé obligatoire
+$secret = getenv('WEBHOOK_SECRET');
+if (!$secret || !hash_equals($secret, $_SERVER['HTTP_X_WEBHOOK_SECRET'] ?? '')) {
+    http_response_code(401);
+    exit(json_encode(['error' => 'unauthorized']));
+}
+
 $json = file_get_contents('php://input');
 $data = json_decode($json, true);
 

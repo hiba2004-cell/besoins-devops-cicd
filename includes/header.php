@@ -2,6 +2,13 @@
 ob_start();
 session_start();
 require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/access.php';
+
+$redirect = accessRedirect(basename($_SERVER['PHP_SELF']), $_SESSION['user_role'] ?? null);
+if ($redirect !== null) {
+    header('Location: ' . $redirect);
+    exit;
+}
 
 // Variables pour la navigation
 $current_page = basename($_SERVER['PHP_SELF']);

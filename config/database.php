@@ -5,10 +5,10 @@
  */
 
 // Configuration de la base de données
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'expression_besoin');
-define('DB_USER', 'root');
-define('DB_PASS', '');
+define('DB_HOST', getenv('DB_HOST') !== false ? getenv('DB_HOST') : 'localhost');
+define('DB_NAME', getenv('DB_NAME') !== false ? getenv('DB_NAME') : 'expression_besoin');
+define('DB_USER', getenv('DB_USER') !== false ? getenv('DB_USER') : 'root');
+define('DB_PASS', getenv('DB_PASS') !== false ? getenv('DB_PASS') : '');
 define('DB_CHARSET', 'utf8mb4');
 
 class Database {
@@ -37,7 +37,9 @@ class Database {
 
             $this->conn = new PDO($dsn, $this->username, $this->password, $options);
         } catch(PDOException $exception) {
-            echo "Erreur de connexion : " . $exception->getMessage();
+            error_log('DB: ' . $exception->getMessage());
+            http_response_code(503);
+            exit('Service temporairement indisponible');
         }
 
         return $this->conn;

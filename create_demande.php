@@ -57,13 +57,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             
             $besoin_id = createBesoin($data);
            if ($besoin_id) {
-            $demand_id = $_SESSION['user_id'];
+            $demand_id = (int) $besoin_id;
             // 2. Traitement des Fichiers Joints
             if (!empty($_FILES['fichiers']['name'][0])) {
                 
                 // On s'assure que le répertoire d'upload existe
                 if (!is_dir(UPLOAD_DIR)) {
-                    mkdir(UPLOAD_DIR, 0777, true);
+                    mkdir(UPLOAD_DIR, 0750, true);
                 }
 
                 // Boucle sur les fichiers (fichiers[] est un tableau)

@@ -1,0 +1,29 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata: { name: besoins, namespace: monitoring, labels: { release: mon } }
+spec:
+  namespaceSelector: { matchNames: [besoins] }
+  selector: { matchLabels: { app: besoins } }
+  endpoints: [{ port: metrics, interval: 30s }]
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata: { name: besoins, namespace: monitoring, labels: { release: mon } }
+spec:
+  groups:
+    - name: besoins
+      rules:
+        - alert: ApplicationIndisponible
+          expr: kube_deployment_status_replicas_available{namespace="besoins",deployment="besoins"} < 1
+          for: 1m
+          labels: { severity: critical }
+          annotations: { summary: "Aucun pod applicatif disponible" }
+        - alert: BaseIndisponible
+          expr: kube_statefulset_status_replicas_ready{namespace="besoins",statefulset="mariadb"} < 1
+          for: 1m
+          labels: { severity: critical }
+          annotations: { summary: "MariaDB indisponible" }
+        - alert: RedemarragesFrequents
+          expr: increase(kube_pod_container_status_restarts_total{namespace="besoins"}[15m]) > 3
+          labels: { severity: warning }
+          annotations: { summary: "Pod {{ $labels.pod }} redémarre en boucle" }

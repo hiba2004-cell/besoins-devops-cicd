@@ -1,0 +1,7 @@
+.git
+.env
+terraform
+reports
+*.md
+w2.php
+index.htm

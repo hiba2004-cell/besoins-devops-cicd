@@ -437,7 +437,7 @@ function getUnreadMessages(int $user_id):int{
     $pdo = getConnection();
 
     $sql = "
-        SELECT COUNT(*) FROM Conversations 
+        SELECT COUNT(*) FROM conversations 
         WHERE receiver_id = :receiver_id AND is_read = 0;
     ";
     $stmt = $pdo->prepare($sql);

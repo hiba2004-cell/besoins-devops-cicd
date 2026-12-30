@@ -238,7 +238,7 @@ if (isset($_GET['delete']) && is_numeric($_GET['delete'])) {
                                <td>
                                 <?php echo formatDate($besoin['date_creation']); ?>
                                     <!-- <small>
-                                        <?php echo formatDate($besoin['date_creation']); ?><?php if ($besoin['delai_souhaite']): ?><span class="text-warning ms-2">
+                                        <?php echo formatDate($besoin['date_creation']); ?><?php if (($besoin['delai_souhaite'] ?? null)): ?><span class="text-warning ms-2">
                                             | <i class="bi bi-clock me-1"></i> <?php echo formatDate($besoin['delai_souhaite']); ?>
                                         </span><?php endif; ?>
                                     </small> -->
