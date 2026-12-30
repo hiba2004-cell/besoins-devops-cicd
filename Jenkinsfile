@@ -84,16 +84,19 @@ pipeline {
             steps {
                 withSonarQubeEnv('sonarqube') {
                     sh '''
+                        echo "===== Analyse du code avec SonarQube ====="
+
                         docker run --rm \
+                            --network sonarqube-net \
+                            -v jenkins_home:/var/jenkins_home \
+                            -w "$WORKSPACE" \
                             -e SONAR_HOST_URL="$SONAR_HOST_URL" \
                             -e SONAR_TOKEN="$SONAR_AUTH_TOKEN" \
-                            -v "$PWD:/usr/src" \
                             sonarsource/sonar-scanner-cli:11 \
                             -Dsonar.projectKey=gestion-besoins \
                             -Dsonar.projectName="Gestion des Besoins" \
                             -Dsonar.sources=. \
                             -Dsonar.tests=tests \
-                            -Dsonar.php.coverage.reportPaths=reports/coverage.xml \
                             -Dsonar.php.tests.reportPath=reports/junit.xml
                     '''
                 }
