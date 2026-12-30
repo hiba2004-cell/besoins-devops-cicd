@@ -76,32 +76,68 @@ pipeline {
             }
         }
 
-        stage('SonarQube') {
-            when {
-                expression { params.RUN_SONAR }
-            }
+        
+stage('SonarQube') {
+    when {
+        expression { params.RUN_SONAR }
+    }
 
-            steps {
-                withSonarQubeEnv('sonarqube') {
-                    sh '''
-                        echo "===== Analyse du code avec SonarQube ====="
+    steps {
+        withSonarQubeEnv('sonarqube') {
+            sh '''
+                echo "===== Analyse SonarQube ====="
 
-                        docker run --rm \
-                            --network sonarqube-net \
-                            -v jenkins_home:/var/jenkins_home \
-                            -w "$WORKSPACE" \
-                            -e SONAR_HOST_URL="$SONAR_HOST_URL" \
-                            -e SONAR_TOKEN="$SONAR_AUTH_TOKEN" \
-                            sonarsource/sonar-scanner-cli:11 \
-                            -Dsonar.projectKey=gestion-besoins \
-                            -Dsonar.projectName="Gestion des Besoins" \
-                            -Dsonar.sources=. \
-                            -Dsonar.tests=tests \
-                            -Dsonar.php.tests.reportPath=reports/junit.xml
-                    '''
+                docker run --rm \
+                    --network sonarqube-net \
+                    -v jenkins_home:/var/jenkins_home \
+                    -w "$WORKSPACE" \
+                    -e SONAR_HOST_URL="$SONAR_HOST_URL" \
+                    -e SONAR_TOKEN="$SONAR_AUTH_TOKEN" \
+                    sonarsource/sonar-scanner-cli:11 \
+                    -Dsonar.projectKey=gestion-besoins \
+                    -Dsonar.projectName="Gestion des Besoins" \
+                    -Dsonar.sources=. \
+                    -Dsonar.tests=tests \
+                    -Dsonar.php.tests.reportPath=reports/junit.xml
+
+                echo "===== Vérification du rapport ====="
+                test -f .scannerwork/report-task.txt
+
+                echo "===== Copie du rapport vers Jenkins ====="
+                cp .scannerwork/report-task.txt \
+                   "$WORKSPACE/sonar-report-task.txt"
+
+                cat "$WORKSPACE/sonar-report-task.txt"
+            '''
+
+            script {
+                def taskFile = readFile('sonar-report-task.txt')
+                def taskId = taskFile.readLines()
+                    .find { it.startsWith('ceTaskId=') }
+                    ?.substring('ceTaskId='.length())
+
+                if (!taskId) {
+                    error('SonarQube task ID introuvable')
                 }
+
+                env.SONAR_CE_TASK_ID = taskId
             }
         }
+    }
+}
+
+stage('Quality Gate') {
+    when {
+        expression { params.RUN_SONAR }
+    }
+
+    steps {
+        timeout(time: 10, unit: 'MINUTES') {
+            waitForQualityGate abortPipeline: true
+        }
+    }
+}
+
 
         stage('Quality Gate') {
             when {
