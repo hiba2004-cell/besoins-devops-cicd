@@ -96,6 +96,7 @@ pipeline {
                             -Dsonar.sources=. \
                             -Dsonar.tests=tests \
                             -Dsonar.php.tests.reportPath=reports/junit.xml
+                            -Dsonar.working.directory="$WORKSPACE/.scannerwork"
 
                         echo "===== Vérification du rapport SonarQube ====="
 
