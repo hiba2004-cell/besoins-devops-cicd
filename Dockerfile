@@ -2,6 +2,7 @@ FROM php:8.3-cli AS test
 RUN pecl install pcov && docker-php-ext-enable pcov
 ADD https://phar.phpunit.de/phpunit-11.5.0.phar /usr/local/bin/phpunit
 WORKDIR /app
+RUN mkdir -p reports
 COPY . .
 CMD ["php","/usr/local/bin/phpunit","--coverage-clover","reports/coverage.xml","--coverage-filter","includes","--log-junit","reports/junit.xml","tests"]
 
