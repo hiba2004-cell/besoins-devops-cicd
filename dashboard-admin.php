@@ -324,7 +324,7 @@ try {
                 labels: statutData.map(item => item.statut_final),
                 datasets: [{
                     data: statutData.map(item => item.count),
-                    backgroundColor: ['#000000', '#ffc107', '#198754', '#dc3545'],
+                    backgroundColor: ['#0d6efd', '#ffc107', '#198754', '#dc3545'],
                     borderWidth: 2,
                     borderColor: '#fff'
                 }]
